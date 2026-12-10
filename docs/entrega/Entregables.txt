@@ -1,0 +1,23 @@
+Entregables Proyecto Fin de Ciclo
+
+Memoria (30%):
+* Idea
+* Modelo de negocio
+* Prototipado de pantallas
+* Entidad relación y Esquema físico BD
+* Arquitectura y stack tecnológico
+* Conclusiones y líneas futuras
+
+Proyecto (40%):
+* Código Front
+* Código Back
+* Despliegue
+
+Demos (10%):
+* Vídeo Funcional: Demostrar las funcionalidades de la aplicación
+* Vídeo Técnico: Reflejar toda la capa tecnológica de nuestro proyecto
+
+Presentación / Defensa en directo (20%):
+* Exposición oral: idea de negocio, valor diferencial, tecnología, visión de futuro…
+* Demo de la aplicación
+* Duración máxima de 5 minutos (sin incluir preguntas del tribunal)

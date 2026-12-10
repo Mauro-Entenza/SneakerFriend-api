@@ -1,0 +1,280 @@
+Cómo hacer el Resumen/Abstract de tu TFG (Con ejemplos)
+Todos y cada uno de los TFG deben contener un resumen o abstract, y ¿por qué es esto así?,
+te preguntarás. Esto es así porque este apartado contiene las primeras líneas que los
+miembros del tribunal encargados de corregir tu proyecto leerán. Y es en este epígrafe donde,
+tanto los profesores encargados de corregir tu TFG como tu propio tutor, decidirán si
+continuar con tu trabajo de fin de grado o, por el contrario, dejarlo a un lado. De este modo,
+es fundamental que el abstract esté bien escrito y proporcione la información correcta sobre
+tu trabajo de fin de grado.
+Funciones del resumen o abstract de un TFG:
+El resumen/abstract tiene un propósito muy evidente, podemos dividirlo en tres aspectos
+básicos:
+#1. Sirve para explicar el título de tu TFG
+En primer lugar, tendrás que explicar por qué has decidido titular tu trabajo de fin de grado
+de ese modo. Además, también sirve para convencer a los lectores de la importancia de
+trabajo y para incentivarlos a seguir leyendo tu proyecto.
+#2. Es una versión resumida de tu TFG
+Si bien, como comentábamos en el punto anterior, este epígrafe puede convencer a los
+lectores de continuar leyendo tu TFG, también es útil para aquellos lectores que, de ninguna
+manera, disponen del tiempo suficiente para finalizar la lectura de tu trabajo. Es por eso que
+este apartado ha de funcionar como una versión reducida del trabajo final.
+#3. Funciona como anticipo de tu TFG
+En último lugar, el resumen o abstract de tu TFG funciona, asimismo, como un anticipo del
+estudio, del análisis o de la revisión bibliográfica. Es por estos tres motivos mencionados
+anteriormente por lo que debes prestar mucha atención al contenido y a la redacción de tu
+resumen.
+¿Cómo empezar el resumen/Abstract de tu TFG y cuánto
+espacio debe ocupar?
+El resumen es eso, un resumen, el primer apartado de tu trabajo, situado justo antes del
+índice y de los agradecimientos y después del prólogo. No es una introducción ni unas
+conclusiones. De hecho, tienes un límite de palabras para hacerlo. Así que te recomendamos
+que sintetices en el mismo de qué va tu trabajo y adelantes algún resultado. Pero como te
+decimos, muy sintéticamente. Debe estar escrito en castellano y seguidamente en inglés.
+En términos generales, un resumen nunca debería ocupar más de una página, porque de no
+ser así no sería un resumen.
+Uso de acrónimos en el resumen de tu TFG
+Para que el tutor asignado, los miembros del tribunal y los lectores de tu TFG sean capaces de
+entenderlo debes explicar los acrónimos (palabras formadas por siglas o abreviaturas)
+utilizados en este epígrafe.
+
+DAW
+TFG Abstract
+
+2
+
+Pasos para escribir un abstract:
+
+Un resumen o abstract debe ser preciso y conciso. Debes concentrarte en presentar hechos y
+asegurarte de que quien lo lea tendrá una idea muy clara del contenido de tu proyecto.
+1. No escribas el abstract hasta que hayas terminado el proyecto. Si lo haces antes no recogerá la idea
+de manera adecuada.
+2. Para la parte de introducción y conclusiones puedes utilizar las mismas ideas que habrás
+desarrollado en la memoria del proyecto, eligiendo las más importantes y esquematizando.
+3. Asegúrate de que tu abstract contesta a estas preguntas:
+- ¿Cuál es el objetivo de este proyecto?
+- ¿Qué se ha hecho? (resultado)
+- ¿Cómo se ha hecho? (método)
+- ¿Cuáles son mis conclusiones? (conclusiones)
+4. Cuando hayas terminado el abstract repasa todo lo que has escrito y elimina la información que no
+sea esencial. Es importante que lo lean también otras personas, es la mejor manera de saber si lo que
+has querido transmitir se entiende bien, y si está bien expresado.
+5. Aunque el abstract/resumen se escribe una vez terminado el proyecto nunca incluyas información
+nueva que no haya aparecido en tu memoria.
+6. Siempre revisa la gramática y ortografía del texto. De nuevo es importante que cuentes con otras
+personas que te echen una mano con esto, siempre hay detalles que se nos escapan pero que otros
+detectan en seguida. Presentar un resumen/abstract con faltas de ortografía o errores gramaticales
+predispone a pensar que ha habido dejadez en el desarrollo del proyecto.
+
+DAW
+TFG Abstract
+
+3
+Ejemplos:
+
+Ejemplo 1:
+Análisis y desarrollo de estrategias de mecanizado para súper aleaciones y
+materiales termo-resistentes para conformado de Superficies Complejas en
+entornos 3DEXPERIENCE
+
+Resumen
+Este Trabajo Fin de Máster tiene como objetivo el uso de las herramientas de simulación para
+evaluar las posibles estrategias de mecanizado en el caso de operaciones de mecanizado de
+materiales termo endurecidos y súper aleaciones en el conformado de superficies. Dichas
+simulaciones deberán compararse con una serie de experimentos en una máquina
+herramienta para poder validar un modelo cuyo objetivo será minimizar tiempos, coste e
+impacto ambiental de estas operaciones en el marco de la Fabricación sostenible y entornos
+4.0.
+Para ello se contará con el conocimiento y experiencia en los procesos de mecanizado, con los
+recursos de máquina herramienta y se dispondrá de varias herramientas simulación de
+mecanizado entre las que se prestará especial interés en la herramienta CAD/CAM/CAE
+3DEXPERIENCE (CATIA y DELMIA) para entornos de industria 4.0
+Como resultado final se generará una guía para el mecanizado de este tipo de materiales
+superficies que permita obtener las estrategias más óptimas en función de requerimientos de
+diseño como tolerancias o acabados superficiales.
+Abstract
+This end-of-master´s work aims to use simulation tools to evaluate posible machining
+strategies in the case of machining operations of thermo hardened materials and super alloys
+in the forming of surfaces. These simulations should be compared with a series of
+experiments on one Machine tools in order to validate a model whose objective will be to
+minimize the time, cost and environmental impact of these operations in the framework of
+sustainable manufacturing and 4.0 environments.
+To do this, we will have the knowledge and experience in the machining processes, with the
+resources of Machine tool and will have several tools simulation of machining among which
+will be given special interest in the tool CAD/CAM/CAE 3DEXPERIENCE (CATIA y DELMIA) for
+industry environments 4.0
+As a final result, a guide will be generated for the machining of this type of Surface materials
+that allows to obtain the most optimal strategies according to design requirements such as
+tolerances or Surface finishes.
+
+DAW
+TFG Abstract
+
+4
+
+Ejemplo 2:
+Machining Strategy Applied to a Small Conventional Lathe
+adapted to CNC
+Resumen
+En este artículo se presenta la estrategia de mecanizado implementada en un sistema
+modular desarrollado para permitir la conversión de tornos convencionales a tornos CNC de
+forma sencilla y asequible para la pequeña y mediana industria local. En el desarrollo del
+artículo, se expone, en términos generales, las características del sistema, y se enfatiza en
+aspectos adicionales del sistema mecánico y de software. Igualmente, se describe
+detalladamente la estrategia de mecanizado implementada, la cual facilita la fabricación de
+piezas de revolución a partir de un perfil 2D realizado en cualquier programa de diseño
+asistido por computador. No se hace uso de códigos G. Finalmente, se dan los resultados
+obtenidos en la fabricación de algunas piezas de ajedrez (una torre y un alfil), y se comparan
+con los resultados obtenidos en versiones anteriores del sistema, demostrando su mejor
+desempeño.
+Palabras clave: torno convencional, torno CNC, mecanizado, piezas de revolución, CAD
+Abstract
+This paper presents the machining strategy implemented in a modular system developed for
+the conversion of conventional lathes to a numerical control machine. The objective is to
+make the system simple to install and cheap enough to make it affordable to the local small
+and medium-sized Enterprise. General characteristics of the developed system are exposed.
+This work emphasizes in the mechanical and software systems. The machining strategy,
+implemented in the software, is deeply studied. This strategy makes it easy to manufacture
+solids of revolution, just with a previous 2D design made in any computer-aided design
+software. No G code is used. Finally, other chess pieces (a rook and a bishop) are
+manufactured, and obtained results are compared with those obtained in the previous version
+of the system. The better performance is verified.
+Keywords: lathe, CNC, machining, solids of revolution, CAD
+
+DAW
+TFG Abstract
+
+5
+
+ABSTRACT EXCELLENT GOOD POOR UNSATISFACTORY
+WEIGHT
+
+4 3 1 0
+
+CONTENT
+
+Abstract is fully
+developed, with clear
+Introduction, body and
+conclusion. Length is
+around 250 words.
+All content is clearly
+explained.
+
+Abstract includes
+Introduction, body and
+conclusion. Length is
+between 200-220
+words, including
+sufficient information.
+
+Abstract includes
+Introduction, body
+and conclusion but
+they may be poorly
+explained. Length is
+below 180 words.
+
+Abstract lacks
+introduction and/or
+conclusion. Some
+essential
+information/conten
+t is missing.
+
+30%
+
+COMMUNICATIVE
+ACHIEVEMENT
+
+Text is well-organised
+and coherent, using a
+variety of linking
+words and other
+devices to
+communicate complex
+ideas appropriately.
+
+Text is generally well-
+organised and
+coherent, using a
+variety of linking
+words to communicate
+ideas appropriately.
+Minor irrelevances
+may be present.
+
+Text is partially
+organised and
+coherent, using only
+basic linking words
+to communicate
+simple ideas
+appropriately.
+Irrelevancies may
+be present.
+
+Text is not coherent
+and ideas are not
+developed
+appropriately.
+No use, or mostly
+incorrect use, of
+linking words.
+30%
+
+LANGUAGE
+
+Uses a wide range of
+vocabulary, including
+less common lexis.
+Complex grammatical
+forms are used with
+control and flexibility.
+
+Uses a range of
+vocabulary
+appropriately. Some
+complex and simple
+grammatical forms are
+used with a good
+degree of control.
+Minor errors do not
+impede
+communication.
+
+Uses everyday
+vocabulary,
+overusing certain
+words. Only simple
+grammatical forms
+are used. While
+errors are
+noticeable, meaning
+can still be
+determined.
+
+It is difficult to
+understand due to
+many basic
+grammatical errors
+and wrong choice of
+words.
+
+30%
+
+OVERALL
+IMPRESSION
+
+Excellent abstract.
+Great effort is
+appreciated.
+
+Good abstract. Some
+effort is appreciated.
+
+Very simple
+abstract. Little
+effort is
+appreciated.
+
+No effort at all. 10%

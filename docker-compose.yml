@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: sneakerfriend-db
+    environment:
+      POSTGRES_DB: sneakerfriend
+      POSTGRES_USER: sneaker
+      POSTGRES_PASSWORD: sneaker
+    ports:
+      - "5432:5432"
+    volumes:
+      - sneakerfriend-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sneaker -d sneakerfriend"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    profiles: ["completo"]
+    container_name: sneakerfriend-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/sneakerfriend
+      DB_USER: sneaker
+      DB_PASSWORD: sneaker
+    ports:
+      - "8080:8080"
+    volumes:
+      - sneakerfriend-fotos:/app/datos/fotos
+    restart: unless-stopped
+
+volumes:
+  sneakerfriend-data:
+  sneakerfriend-fotos:

@@ -1,0 +1,31 @@
+Una recomendación sobre la memoria que suelo hacer es que la memoria tiene que estar estructurada por apartados, os tiene que crear un indice con 1, 2, 3...y subapartados como 3.1, 3.2, 3.3, 3.3.1, 3.3.2...etc según aplique. Cuidado con el formato
+
+Os pongo un ejemplo de estructura de memoria que les he sugerido a otros compañeros. 
+1 -- resumen/abstract (español/inglés)
+2 -- objetivo -> Lo que es el problema o necesidad que habéis detectado
+-> damos contexto, explicamos el problema y a qué usuarios (personas, empresas, etc) les afecta y pueden estar interesados en su solución
+hablamos de qué queremos solucionar y cómo lo vamos a hacer en líneas generales
+para dar paso al siguiente apartado, que será hablar de nuestra aplicación
+3. Solución
+- Funcionalidades -> lo que hace nuestra aplicación a nivel de usuario, acompañado de capturas -> Se pueden hacer muchas capturas que vayan en un anexo aparte, no llenar la memoria de 100 capturas pero sí poner las que acompañen a funcionalidades importantes o bloques de funcionalidad
+- Stack tecnológico -> Tecnologías utilizadas, apoyarse con un esquema
+- Arquitectura técnica -> Capas, organización del proyecto, diagrama de bases de datos...
+- Funcionalidad técnica / Integración tecnológica a destacar -> Explicación y captura de código (Integración con cloudinary, google maps, IAs, visores 3D, etc.)
+- Guia de estilos -> Si es larga, iría en un anexo y solo se pondría un resumen de lo importante como logo y colores principales.
+4. Metodología de trabajo
+- Características del proyecto -> Proyecto vivo que responde ante una necesidad real, donde sus funcionalidades van cambiando según lo que va descubriendo y aprendiendo el cliente (metodología agil)
+- Qué herramientas tecnológicas hemos utilizado -> Git, Github, Scrum, Trello
+5. Estudio de mercado -> Esto puede separarse en alguna sección más y tener otros nombres en el título, pero que tengan coherencia con lo aprendido en FOL/Empresa
+- DAFO
+- Plan de negocio
+- Marketing
+- ODS
+-. etc ->
+6. Conclusiones
+- Conclusiones de lo que te ha gustado el proyecto, lo que has aprendido, en qué te parece que resulta útil (para tu aprendizaje y para la sociedad)
+- Líneas futuras -> Ideas que se os han quedado en el tintero por falta de tiempo o conocimientos, pero que tienen sentido que se realicen en un futuro en el proyecto
+- Agradecimientos
+7. Bibliografía -> Pedid a chatgpt que es os ponga los enlaces en formato APA 7
+Anexos I
+Anexo II
+Anexo III...

@@ -1,0 +1,3026 @@
+{
+	"info": {
+		"_postman_id": "de252fb5-5773-4be4-8d0f-a45f7822e762",
+		"name": "SneakerFriend API",
+		"description": "Pruebas de la API REST de SneakerFriend.\n\n**Cómo usarla**\n1. Arranca PostgreSQL (`docker compose up -d`) y la API (puerto 8080).\n2. Importa este archivo en Postman (Import → archivo).\n3. Pulsa los tres puntos de la colección → **Run collection** y desmarca la carpeta 9 (fotos).\n\nLas peticiones van en orden y se pasan datos entre ellas (tokens e ids) con variables de la colección. Cada ejecución crea usuarios nuevos, así que se puede repetir sin borrar la base de datos.\n\nUsuarios del recorrido: **Ana** necesita el pie izquierdo y **Beto** el derecho del mismo modelo y talla.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "noauth"
+	},
+	"item": [
+		{
+			"name": "1. Autenticación",
+			"description": "Registro e inicio de sesión. Cada ejecución usa emails nuevos (variable `run`), así se puede lanzar el Runner tantas veces como se quiera.",
+			"item": [
+				{
+					"name": "Registro de Ana",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Ana Postman\",\n  \"email\": \"ana.{{run}}@postman.test\",\n  \"password\": \"{{password}}\",\n  \"aceptaPrivacidad\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Identificador único de esta ejecución: los emails y el modelo no chocan con ejecuciones anteriores",
+									"pm.collectionVariables.set(\"run\", Date.now().toString());"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"const r = pm.response.json();",
+									"pm.test(\"Devuelve un token Bearer\", () => {",
+									"    pm.expect(r.token).to.be.a(\"string\").and.not.empty;",
+									"    pm.expect(r.tipo).to.eql(\"Bearer\");",
+									"});",
+									"pm.test(\"El perfil aún no está completo\", () => pm.expect(r.usuario.perfilCompleto).to.be.false);",
+									"pm.collectionVariables.set(\"tokenAna\", r.token);",
+									"pm.collectionVariables.set(\"anaId\", r.usuario.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Registro de Beto",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Beto Postman\",\n  \"email\": \"beto.{{run}}@postman.test\",\n  \"password\": \"{{password}}\",\n  \"aceptaPrivacidad\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"const r = pm.response.json();",
+									"pm.collectionVariables.set(\"tokenBeto\", r.token);",
+									"pm.collectionVariables.set(\"betoId\", r.usuario.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Registro con email repetido → 409",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Ana otra vez\",\n  \"email\": \"ana.{{run}}@postman.test\",\n  \"password\": \"{{password}}\",\n  \"aceptaPrivacidad\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 409\", () => pm.response.to.have.status(409));",
+									"pm.test(\"Explica el motivo\", () => pm.expect(pm.response.json().message).to.include(\"email\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Registro con datos no válidos → 400",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"\",\n  \"email\": \"esto-no-es-un-email\",\n  \"password\": \"123\",\n  \"aceptaPrivacidad\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"description": "Contraseña demasiado corta, email mal escrito y sin aceptar la política de privacidad."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login de Ana",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"ana.{{run}}@postman.test\",\n  \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const r = pm.response.json();",
+									"pm.test(\"Devuelve el usuario correcto\", () => pm.expect(r.usuario.id).to.eql(pm.collectionVariables.get(\"anaId\") * 1));",
+									"pm.collectionVariables.set(\"tokenAna\", r.token);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login con contraseña incorrecta → 401",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"ana.{{run}}@postman.test\",\n  \"password\": \"contraseña-mala\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "2. Usuarios",
+			"description": "Perfil propio y perfil público.",
+			"item": [
+				{
+					"name": "Mi perfil sin token → 401",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 401\", () => pm.response.to.have.status(401));",
+									"pm.test(\"Respuesta de error en JSON\", () => pm.expect(pm.response.json().status).to.eql(401));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Mi perfil (Ana)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Es Ana\", () => pm.expect(pm.response.json().nombre).to.eql(\"Ana Postman\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Completar perfil de Ana (pie izquierdo)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Ana Postman\",\n  \"pie\": \"IZQUIERDO\",\n  \"tallaHabitual\": 42.5,\n  \"ciudad\": \"Zaragoza\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const r = pm.response.json();",
+									"pm.test(\"Perfil completo\", () => {",
+									"    pm.expect(r.perfilCompleto).to.be.true;",
+									"    pm.expect(r.pie).to.eql(\"IZQUIERDO\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Completar perfil de Beto (pie derecho)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Beto Postman\",\n  \"pie\": \"DERECHO\",\n  \"tallaHabitual\": 42.5,\n  \"ciudad\": \"Huesca\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Perfil con talla fuera de rango → 400",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Ana Postman\",\n  \"pie\": \"IZQUIERDO\",\n  \"tallaHabitual\": 80\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Perfil público de Beto (visto por Ana)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/{{betoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"{{betoId}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const r = pm.response.json();",
+									"pm.test(\"No muestra el email\", () => pm.expect(r).to.not.have.property(\"email\"));",
+									"pm.test(\"Muestra nombre y ciudad\", () => {",
+									"    pm.expect(r.nombre).to.eql(\"Beto Postman\");",
+									"    pm.expect(r.ciudad).to.eql(\"Huesca\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "3. Catálogo de modelos",
+			"description": "Marcas y modelos de calzado.",
+			"item": [
+				{
+					"name": "Listar marcas",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/modelos/marcas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"modelos",
+								"marcas"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Es una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Añadir un modelo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/modelos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"modelos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"marca\": \"Postman\",\n  \"modelo\": \"Runner {{run}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"const r = pm.response.json();",
+									"pm.test(\"Devuelve el modelo creado\", () => pm.expect(r.marca).to.eql(\"Postman\"));",
+									"pm.collectionVariables.set(\"modeloId\", r.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Añadir el mismo modelo → 409",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/modelos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"modelos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"marca\": \"postman\",\n  \"modelo\": \"runner {{run}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Listar modelos de una marca",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/modelos?marca=postman",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"modelos"
+							],
+							"query": [
+								{
+									"key": "marca",
+									"value": "postman"
+								}
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const ids = pm.response.json().map(m => m.id);",
+									"pm.test(\"Incluye el modelo nuevo\", () => pm.expect(ids).to.include(pm.collectionVariables.get(\"modeloId\") * 1));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "4. Publicaciones y emparejamiento",
+			"description": "Ana necesita el izquierdo y Beto el derecho del mismo modelo y talla: son pareja.",
+			"item": [
+				{
+					"name": "Ana publica que necesita el izquierdo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"modeloId\": {{modeloId}},\n  \"talla\": 42.5,\n  \"pie\": \"IZQUIERDO\",\n  \"descripcion\": \"Necesito solo el izquierdo\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"const r = pm.response.json();",
+									"pm.test(\"Queda ACTIVA\", () => pm.expect(r.estado).to.eql(\"ACTIVA\"));",
+									"pm.collectionVariables.set(\"pubAna\", r.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto publica que necesita el derecho",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"modeloId\": {{modeloId}},\n  \"talla\": 42.5,\n  \"pie\": \"DERECHO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"pubBeto\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Publicación duplicada → 409",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"modeloId\": {{modeloId}},\n  \"talla\": 42.5,\n  \"pie\": \"IZQUIERDO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Publicación con talla no válida → 400",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"modeloId\": {{modeloId}},\n  \"talla\": 42.25,\n  \"pie\": \"IZQUIERDO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Mis publicaciones (Ana)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones/mias",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones",
+								"mias"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const ids = pm.response.json().map(p => p.id);",
+									"pm.test(\"Incluye su publicación\", () => pm.expect(ids).to.include(pm.collectionVariables.get(\"pubAna\") * 1));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Editar la descripción",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones/{{pubAna}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones",
+								"{{pubAna}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"modeloId\": {{modeloId}},\n  \"talla\": 42.5,\n  \"pie\": \"IZQUIERDO\",\n  \"descripcion\": \"Necesito solo el izquierdo. Puedo quedar en Zaragoza.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Descripción cambiada\", () => pm.expect(pm.response.json().descripcion).to.include(\"Zaragoza\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto no puede editar la publicación de Ana → 403",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones/{{pubAna}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones",
+								"{{pubAna}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"modeloId\": {{modeloId}},\n  \"talla\": 42.5,\n  \"pie\": \"IZQUIERDO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ver una publicación",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones/{{pubBeto}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones",
+								"{{pubBeto}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Es la de Beto\", () => pm.expect(pm.response.json().pie).to.eql(\"DERECHO\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Buscar con filtros",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones?marca=postman&talla=42.5&pie=DERECHO",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones"
+							],
+							"query": [
+								{
+									"key": "marca",
+									"value": "postman"
+								},
+								{
+									"key": "talla",
+									"value": "42.5"
+								},
+								{
+									"key": "pie",
+									"value": "DERECHO"
+								}
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const ids = pm.response.json().map(p => p.id);",
+									"pm.test(\"Encuentra la de Beto\", () => pm.expect(ids).to.include(pm.collectionVariables.get(\"pubBeto\") * 1));",
+									"pm.test(\"No muestra las propias\", () => pm.expect(ids).to.not.include(pm.collectionVariables.get(\"pubAna\") * 1));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Coincidencias de la publicación de Ana",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones/{{pubAna}}/coincidencias",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones",
+								"{{pubAna}}",
+								"coincidencias"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "Emparejamiento: mismo modelo, misma talla, pie contrario y de otro usuario."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const ids = pm.response.json().map(p => p.id);",
+									"pm.test(\"Beto es su pareja\", () => pm.expect(ids).to.include(pm.collectionVariables.get(\"pubBeto\") * 1));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Coincidencias de una publicación ajena → 403",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones/{{pubAna}}/coincidencias",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones",
+								"{{pubAna}}",
+								"coincidencias"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "5. Acuerdos",
+			"description": "Beto propone compartir el par y Ana acepta.",
+			"item": [
+				{
+					"name": "Beto propone un acuerdo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"publicacionPropiaId\": {{pubBeto}},\n  \"publicacionAjenaId\": {{pubAna}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"const r = pm.response.json();",
+									"pm.test(\"Queda PENDIENTE\", () => pm.expect(r.estado).to.eql(\"PENDIENTE\"));",
+									"pm.test(\"Beto solo puede cancelarla\", () => pm.expect(r.accionesDisponibles).to.eql([\"CANCELADO\"]));",
+									"pm.test(\"Aún no se ve el email\", () => pm.expect(r.otroUsuario.email).to.be.null);",
+									"pm.collectionVariables.set(\"acuerdoId\", r.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Proponer el mismo acuerdo otra vez → 409",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"publicacionPropiaId\": {{pubBeto}},\n  \"publicacionAjenaId\": {{pubAna}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto no puede aceptar su propia propuesta → 403",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"estado"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"ACEPTADO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Acuerdos de Ana",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const a = pm.response.json().find(x => x.id == pm.collectionVariables.get(\"acuerdoId\"));",
+									"pm.test(\"Ana ve la propuesta y puede aceptarla o rechazarla\", () => {",
+									"    pm.expect(a).to.exist;",
+									"    pm.expect(a.accionesDisponibles).to.have.members([\"ACEPTADO\", \"RECHAZADO\"]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ana acepta",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"estado"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"ACEPTADO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const r = pm.response.json();",
+									"pm.test(\"Queda ACEPTADO\", () => pm.expect(r.estado).to.eql(\"ACEPTADO\"));",
+									"pm.test(\"Ahora se ve el email de Beto\", () => pm.expect(r.otroUsuario.email).to.include(\"beto.\"));",
+									"pm.test(\"El chat está abierto\", () => pm.expect(r.chatAbierto).to.be.true);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Las publicaciones quedan EMPAREJADAS",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones/{{pubAna}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones",
+								"{{pubAna}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"EMPAREJADA\", () => pm.expect(pm.response.json().estado).to.eql(\"EMPAREJADA\"));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "6. Chat",
+			"description": "Mensajes dentro del acuerdo.",
+			"item": [
+				{
+					"name": "Ana escribe a Beto",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/mensajes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"mensajes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"texto\": \"¡Hola Beto! ¿Compras tú el par y quedamos el sábado?\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"pm.test(\"Es un mensaje propio\", () => pm.expect(pm.response.json().propio).to.be.true);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto tiene un mensaje sin leer",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/chats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const c = pm.response.json().find(x => x.acuerdoId == pm.collectionVariables.get(\"acuerdoId\"));",
+									"pm.test(\"Aparece el chat con 1 sin leer\", () => {",
+									"    pm.expect(c).to.exist;",
+									"    pm.expect(c.mensajesSinLeer).to.eql(1);",
+									"    pm.expect(c.ultimoMensaje.propio).to.be.false;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto lee los mensajes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/mensajes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"mensajes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "Al leerlos se marcan como leídos."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const m = pm.response.json();",
+									"pm.test(\"Hay un mensaje de Ana\", () => {",
+									"    pm.expect(m).to.have.lengthOf(1);",
+									"    pm.expect(m[0].emisorNombre).to.eql(\"Ana Postman\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto responde",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/mensajes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"mensajes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"texto\": \"Perfecto, lo compro hoy.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Mensaje vacío → 400",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/mensajes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"mensajes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"texto\": \"   \"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "7. Seguimiento del acuerdo",
+			"description": "COMPRADO → ENTREGADO → FINALIZADO (lo confirman los dos).",
+			"item": [
+				{
+					"name": "Beto marca COMPRADO",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"estado"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"COMPRADO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"COMPRADO\", () => pm.expect(pm.response.json().estado).to.eql(\"COMPRADO\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ya no se puede cancelar → 400",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"estado"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"CANCELADO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ana marca ENTREGADO",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"estado"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"ENTREGADO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ana confirma que ha terminado",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"estado"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"FINALIZADO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const r = pm.response.json();",
+									"pm.test(\"Sigue ENTREGADO hasta que confirme Beto\", () => {",
+									"    pm.expect(r.estado).to.eql(\"ENTREGADO\");",
+									"    pm.expect(r.confirmacionFinal.yo).to.be.true;",
+									"    pm.expect(r.confirmacionFinal.otro).to.be.false;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto confirma → FINALIZADO",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"estado"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"FINALIZADO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const r = pm.response.json();",
+									"pm.test(\"FINALIZADO y chat cerrado\", () => {",
+									"    pm.expect(r.estado).to.eql(\"FINALIZADO\");",
+									"    pm.expect(r.chatAbierto).to.be.false;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Historial del acuerdo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}/historial",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}",
+								"historial"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const estados = pm.response.json().map(h => h.estado);",
+									"pm.test(\"Recorre todos los estados\", () =>",
+									"    pm.expect(estados).to.eql([\"PENDIENTE\", \"ACEPTADO\", \"COMPRADO\", \"ENTREGADO\", \"FINALIZADO\"]));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "La publicación de Ana queda CERRADA",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones/{{pubAna}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones",
+								"{{pubAna}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"CERRADA\", () => pm.expect(pm.response.json().estado).to.eql(\"CERRADA\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Perfil público de Ana: 1 acuerdo finalizado",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/{{anaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"{{anaId}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"acuerdosFinalizados = 1\", () => pm.expect(pm.response.json().acuerdosFinalizados).to.eql(1));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "8. Cerrar publicación y eliminar cuenta",
+			"description": "Al cerrar una publicación se cancelan sus propuestas pendientes. Después Beto elimina su cuenta (RGPD).",
+			"item": [
+				{
+					"name": "Ana publica otra talla",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"modeloId\": {{modeloId}},\n  \"talla\": 40,\n  \"pie\": \"IZQUIERDO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"pubAna2\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto publica la misma talla",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"modeloId\": {{modeloId}},\n  \"talla\": 40,\n  \"pie\": \"DERECHO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"pubBeto2\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto propone otro acuerdo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"publicacionPropiaId\": {{pubBeto2}},\n  \"publicacionAjenaId\": {{pubAna2}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"acuerdo2Id\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ana cierra su publicación",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/publicaciones/{{pubAna2}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"publicaciones",
+								"{{pubAna2}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 204\", () => pm.response.to.have.status(204));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "La propuesta de Beto se ha cancelado sola",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdo2Id}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdo2Id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"CANCELADO\", () => pm.expect(pm.response.json().estado).to.eql(\"CANCELADO\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Eliminar cuenta con contraseña incorrecta → 400",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me/baja",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me",
+								"baja"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"password\": \"no-es-esta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto elimina su cuenta",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me/baja",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me",
+								"baja"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 204\", () => pm.response.to.have.status(204));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "El token de Beto ya no vale → 401",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBeto}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ana ve a Beto como \"Usuario eliminado\"",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/acuerdos/{{acuerdoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"acuerdos",
+								"{{acuerdoId}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"const otro = pm.response.json().otroUsuario;",
+									"pm.test(\"Datos anonimizados\", () => {",
+									"    pm.expect(otro.nombre).to.eql(\"Usuario eliminado\");",
+									"    pm.expect(otro.email).to.be.null;",
+									"    pm.expect(otro.ciudad).to.be.null;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Beto ya no puede iniciar sesión → 401",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"beto.{{run}}@postman.test\",\n  \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "9. Fotos de perfil (manual)",
+			"description": "Estas peticiones necesitan elegir una imagen de tu ordenador, así que no se pueden automatizar. En **Subir foto**, pestaña Body, elige un .jpg o .png en el campo `foto`. Si usas el Runner, desmarca esta carpeta.",
+			"item": [
+				{
+					"name": "Subir foto (elige una imagen)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me/foto",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me",
+								"foto"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "foto",
+									"type": "file",
+									"src": [],
+									"description": "Imagen JPG o PNG, máximo 5 MB"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Devuelve la URL de la foto\", () => pm.expect(pm.response.json().fotoUrl).to.include(\"/foto?v=\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ver la foto de Ana",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/{{anaId}}/foto",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"{{anaId}}",
+								"foto"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Es una imagen\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^image\\//));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Quitar la foto",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios/me/foto",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios",
+								"me",
+								"foto"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Devuelve 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Ya no tiene foto\", () => pm.expect(pm.response.json().fotoUrl).to.be.null);"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "postman123",
+			"type": "string"
+		},
+		{
+			"key": "run",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "tokenAna",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "tokenBeto",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "anaId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "betoId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "modeloId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "pubAna",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "pubBeto",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "acuerdoId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "pubAna2",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "pubBeto2",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "acuerdo2Id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

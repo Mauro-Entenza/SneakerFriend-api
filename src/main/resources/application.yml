@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: sneakerfriend-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sneakerfriend}
+    username: ${DB_USER:sneaker}
+    password: ${DB_PASSWORD:sneaker}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: ${PORT:8080}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:zycwJSvgP5BbQtD8BcJK6yMRR/LNFpKb2Ois8o3YW0w=}
+    expiration-ms: 86400000
+  fotos:
+    directorio: ${FOTOS_DIR:./datos/fotos}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
